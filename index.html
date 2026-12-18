@@ -15,14 +15,12 @@
     <link rel="icon" type="image/jpeg" href="LOGO ASOREVID.jpg">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <link rel="preconnect" href="https://unpkg.com">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; connect-src 'self' ws: wss: https://api.emailjs.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com; img-src 'self' data: https://*.tile.openstreetmap.org https://images.unsplash.com; font-src 'self' https://cdnjs.cloudflare.com; frame-src 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' ws: wss: https://api.emailjs.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com; font-src 'self' https://cdnjs.cloudflare.com; frame-src 'none';">
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 
@@ -130,9 +128,15 @@
         <section id="servicios" class="section">
             <div class="container">
                 <h2><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Cobertura y Mapa de Servicio</h2>
-                <p>Mapa interactivo del área de prestación del servicio (APS) en las principales localidades de Bogotá D.C.</p>
-                <div id="map"></div>
-                
+                <p>Plano de cobertura APS y microrrutas de aprovechamiento (Decreto 1381 de 2024 — 164 microrrutas en 7 zonas de Bogotá D.C.).</p>
+
+                <figure class="plano-aps-container">
+                    <img src="Plano_APS_ASOREVID.png"
+                         alt="Plano de Cobertura APS y Microrrutas de Aprovechamiento ASOREVID - Decreto 1381 de 2024"
+                         class="plano-aps-img"
+                         loading="lazy">
+                </figure>
+
                 <div class="download-card">
                     <div class="download-info">
                         <i class="fa-solid fa-file-pdf download-icon" aria-hidden="true"></i>
@@ -140,7 +144,7 @@
                             <h3>Portafolio de Servicios ASOREVID</h3>
                             <p>Descarga nuestro portafolio de servicios y condiciones comerciales unificadas en formato .PDF</p>
                         </div>
-                    </div>    
+                    </div>
                     <a href="PORTAFOLIO-DE-SERVICIOS-ASOREVID-2026.pdf" download="PORTAFOLIO-DE-SERVICIOS-ASOREVID.pdf" class="btn-download">
                         <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar Documento
                     </a>
@@ -162,20 +166,23 @@
             </div>
 
             <div class="container">
-                <h2><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Programa de Prestación del Servicio (100 Rutas)</h2>
+                <h2><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Programa de Prestación del Servicio (164 Rutas)</h2>
                 <p>Horarios, frecuencias y microrutas de recolección de residuos aprovechables.</p>
                 <div class="filter-box">
-                    <input type="text" id="routeSearch" placeholder="Buscar por barrio o localidad..." autocomplete="off">
+                    <input type="text" id="routeSearch" placeholder="Buscar por código de ruta, zona, localidad, barrio, días, jornada, vehículo o ECA..." autocomplete="off">
                 </div>
                 <div class="table-responsive table-scroll">
                     <table class="routes-table">
                         <thead>
                             <tr>
-                                <th scope="col">ID Ruta</th>
-                                <th scope="col">Localidad</th>
-                                <th scope="col">Barrio / Microruta</th>
-                                <th scope="col">Días de Recolección</th>
-                                <th scope="col">Horario</th>
+                                <th scope="col">COD_RUTA</th>
+                                <th scope="col">COD_ZONA</th>
+                                <th scope="col">LOCALIDAD</th>
+                                <th scope="col">BARRIOS</th>
+                                <th scope="col">DIAS</th>
+                                <th scope="col">JORNADA</th>
+                                <th scope="col">VEHICULO</th>
+                                <th scope="col">COD_ECA</th>
                             </tr>
                         </thead>
                         <tbody id="routesTableBody"></tbody>
@@ -238,7 +245,20 @@
                             <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar EEFF (PDF)
                         </a>
                     </div>
-                </div>
+
+                    <article class="doc-card">
+                    <div class="doc-icon" aria-hidden="true">📄</div>
+                        <h3 class="doc-title">Programa de Prestación del Servicio de la Actividad de Aprovechamiento</h3>
+                        <p class="doc-desc">
+                        Cumplimiento Fase 2 (Decretos 1077/2015 y 1381/2024, Res. 0288/2015). 7 Zonas APS, 164 microrrutas y ECAs.
+                        </p>
+                        <a href="PROGRAMA DE PRESTACIÓN DEL SERVICIO DE LA ACTIVIDAD DE APROVECHAMIENTO.pdf"
+                        class="doc-btn"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        ⬇ Descargar PPS (PDF)
+                        </a>
+                    </article>                
             </div>
         </section>
 
@@ -247,7 +267,7 @@
             <div class="container">
                 <h2><i class="fa-solid fa-images" aria-hidden="true"></i> Galería ASOREVID</h2>
                 <p>Conoce nuestro equipo, nuestras bodegas de acopio y las actividades que realizamos día a día por una nueva vida.</p>
-                
+
                 <div class="galeria-grid">
                     <figure class="galeria-item">
                         <img src="galeria1.jpeg" alt="Equipo ASOREVID en jornada de socialización del Decreto 1381 de 2024" loading="lazy">
@@ -292,7 +312,7 @@
             <div class="container">
                 <h2><i class="fa-solid fa-comments" aria-hidden="true"></i> Peticiones, Quejas y Recursos (PQR)</h2>
                 <p>Radique su solicitud de forma directa. Sus datos están protegidos y serán procesados de forma segura.</p>
-                
+
                 <div id="pqrAlert" class="alert hidden"></div>
 
                 <form id="pqrForm" class="pqr-form" novalidate>
@@ -342,7 +362,7 @@
                 <div class="card">
                     <h2><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Sedes y Bodegas de Acopio (ECAS)</h2>
                     <p><strong>Dirección ECA 1:</strong> Transversal 42 # 5A - 04, Bogotá D.C, Colombia</p>
-                    <p><strong>Dirección ECA 2:</strong> Transversal 42 # 3B - 02, Bogotá D.C, Colombia</p>
+                    <p><strong>Dirección ECA 2:</strong> Transversal 42 # 3b - 02, Bogotá D.C, Colombia</p>
                     <p><strong>Atención al Público:</strong></p>
                     <ul>
                         <li>Lunes a Viernes: 8:00 a.m. - 5:00 p.m.</li>
@@ -370,7 +390,6 @@
         <p>&copy; 2026 ASOREVID - Todos los derechos reservados. Compromiso y Sostenibilidad Ambiental.</p>
     </footer>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

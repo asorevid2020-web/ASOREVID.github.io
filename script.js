@@ -1,14 +1,12 @@
 /**
  * ASOREVID - Lógica Frontend, Navegación SPA y Gestión de PQR con EmailJS
- * Versión Completa con Gráfico de Toneladas y Galería
+ * Versión Completa con Plano APS, 164 Microrrutas, Gráfico de Toneladas y Galería
  */
 
-window.leafletMap = null;
 window.graficoInstance = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
-    initMap();
     initGraficoToneladas();
     renderMaterials();
     renderRoutesTable();
@@ -60,9 +58,6 @@ function initNavigation() {
 
             if (targetId === 'servicios') {
                 renderRoutesTable();
-                if (window.leafletMap) {
-                    setTimeout(() => window.leafletMap.invalidateSize(), 250);
-                }
                 if (window.graficoInstance) {
                     setTimeout(() => window.graficoInstance.resize(), 250);
                 }
@@ -148,7 +143,7 @@ function initGraficoToneladas() {
                     borderWidth: 1,
                     borderRadius: 4,
                     padding: { top: 3, bottom: 3, left: 6, right: 6 },
-                    formatter: (value, context) => {
+                    formatter: (value) => {
                         if (value >= 1000) {
                             return value.toLocaleString('es-CO', { maximumFractionDigits: 0 });
                         }
@@ -202,38 +197,6 @@ function initGraficoToneladas() {
     });
 }
 
-/* --- MAPA --- */
-function initMap() {
-    const mapContainer = document.getElementById('map');
-    if (!mapContainer || typeof L === 'undefined') return;
-
-    window.leafletMap = L.map('map').setView([4.6500, -74.0900], 11);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(window.leafletMap);
-
-    const localidades = [
-        { name: "Chapinero", coords: [[4.6700, -74.0600], [4.6500, -74.0400], [4.6300, -74.0600], [4.6500, -74.0800]] },
-        { name: "Usaquén", coords: [[4.7500, -74.0500], [4.7000, -74.0200], [4.6800, -74.0400], [4.7200, -74.0600]] },
-        { name: "Suba", coords: [[4.7800, -74.1200], [4.7400, -74.0700], [4.7000, -74.0900], [4.7400, -74.1400]] },
-        { name: "Puente Aranda", coords: [[4.6350, -74.1250], [4.6300, -74.0950], [4.6050, -74.1050], [4.6150, -74.1300]] },
-        { name: "Fontibón", coords: [[4.6800, -74.1550], [4.6650, -74.1150], [4.6400, -74.1350], [4.6600, -74.1750]] },
-        { name: "Engativá", coords: [[4.7200, -74.1250], [4.7050, -74.0800], [4.6650, -74.0950], [4.6850, -74.1400]] },
-        { name: "Rafael Uribe Uribe", coords: [[4.5850, -74.1150], [4.5950, -74.0900], [4.5500, -74.0950], [4.5450, -74.1100]] }
-    ];
-
-    localidades.forEach(loc => {
-        L.polygon(loc.coords, {
-            color: '#2e7d32',
-            fillColor: '#2e7d32',
-            fillOpacity: 0.35,
-            weight: 2
-        }).addTo(window.leafletMap).bindPopup(`<b>Localidad:</b> ${escapeHTML(loc.name)} (Cobertura ASOREVID)`);
-    });
-}
-
 /* --- MATERIALES --- */
 const materiales = [
     { nombre: "ALUMINIO", icono: "fa-dumpster" },
@@ -263,7 +226,7 @@ const materiales = [
 function renderMaterials() {
     const container = document.getElementById('materialsContainer');
     if (!container) return;
-    
+
     container.innerHTML = materiales.map(m => `
         <div class="material-card">
             <i class="fa-solid ${escapeHTML(m.icono)}"></i>
@@ -272,41 +235,197 @@ function renderMaterials() {
     `).join('');
 }
 
-/* --- RUTAS --- */
-function generate100Routes() {
-    const localidades = ["Chapinero", "Usaquén", "Suba", "Puente Aranda", "Fontibón", "Engativá", "Rafael Uribe Uribe", "Teusaquillo", "Santa Fé", "Barrios Unidos"];
-    const frecuencias = ["Lunes a Sábado", "Martes - Jueves", "Lunes - Miércoles - Viernes", "Martes - Jueves - Sábado"];
-    const horarios = ["Noche: 18:00 A 2:00", "Día: 6:00 A 18:00", "Día: 6:00 A 14:00", "Noche: 18:00 A 4:00"];
-    
-    const routes = [];
-    for (let i = 1; i <= 100; i++) {
-        const loc = localidades[i % localidades.length];
-        const freq = frecuencias[i % frecuencias.length];
-        const hor = horarios[i % horarios.length];
-        routes.push({
-            id: `RUT-${1000 + i}`,
-            localidad: loc,
-            barrio: `Microruta Residencial/Comercial ${i} - ${loc}`,
-            dias: freq,
-            horario: hor
-        });
-    }
-    return routes;
-}
-
-const routesData = generate100Routes();
+/* --- 164 MICRORRUTAS APS (164 RUTAS.csv) --- */
+const routesData = [
+    {"COD_RUTA": "1002-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "1003-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Zona Industrial", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "2001-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Potosi, Candelaria La Nueva, La Coruña, Arbolizadora Baja", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3016-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3017-1", "COD_ZONA": "ZONA5", "LOCALIDAD": "Santa Fe", "BARRIOS": "Los Laches, Egipto", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3018-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal", "BARRIOS": "Ramajal, San Blas, La Castaña", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "SED265", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3019-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito", "BARRIOS": "San Vicente de Ferrer, El Carmen", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3020-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Meissen", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3119-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen, Chapinero", "BARRIOS": "Chico Norte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3119-2", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen, Chapinero", "BARRIOS": "Prado Pinzon, Prado Veraniego, Ciudad Jardin Norte, Pontevedra, Las Flores, Morato, Santa Helena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3021-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Ciudad Montes, La Polderosa", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3022-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Marsella, Distrito Grafiti, Ricaurte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3023-1", "COD_ZONA": "ZONA5", "LOCALIDAD": "Martires", "BARRIOS": "Santa Fe", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Patineta", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3024-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen", "BARRIOS": "Toberin, Cedritos, San Cristobal, Britalia, Cantalejo", "DIAS": "LUNES-MARTES-MIERCOLES", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3025-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba", "BARRIOS": "Cantalejo, Villa Del Prado, Britalia", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3120-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita, Villa del Rio, Madelena", "DIAS": "MARTES-VIERNES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3026-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita, Villa del Rio, Madelena", "DIAS": "MARTES-VIERNES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3027-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Galan, Alqueria", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "AMC871", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3028-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Gorgozola Industrial", "DIAS": "MARTES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "EKB879", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3029-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita", "DIAS": "LUNES-MIERCOLES-VIERNES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3030-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito", "BARRIOS": "San Vicente Ferrer", "DIAS": "LUNES-MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "LLA05C", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3030-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Colon", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "LLA05C", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3030-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES", "JORNADA": "12:00-22:00", "VEHICULO": "LLA05C", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3121-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Galan, Primavera, Veraguas, El Jazmin", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3031-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Alqueria", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3032-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, La Coruña, Arbolizadora", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3033-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, Corruña, Arbolizadora", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "PED796", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3008-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3036-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal", "BARRIOS": "La Castaña, La Sagrada Familia", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3037-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Alqueria", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3038-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "Rafael Uribe Uribe", "BARRIOS": "Quiroga, Olaya", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3039-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "El Amparo", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3041-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente aranda", "BARRIOS": "Galan", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3043-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Ciudad Montes, El Jazmin", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3044-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "El Ensueño, Madelena, Boita", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3045-1", "COD_ZONA": "ZONA3", "LOCALIDAD": "Bosa", "BARRIOS": "Bosa Santa Fe, La Paz", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3046-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Roma, Britalia", "DIAS": "LUNES-MARTES-MIERCOLES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3108-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan, Primavera, La Pradera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3047-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal, Rafael Uribe Uribe", "BARRIOS": "20 de Julio, La Serafina, Diana Turbay, San Jose, Bosque de San Carlos", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "8001-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Candelaria La Nueva, Sierra Morena", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "8001-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "La Coruña, Boita", "DIAS": "SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3048-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Madelena, Perdomo", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3049-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Asuncion, Veraguas, Santa Isabel", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3050-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "Rafael Uribe Uribe", "BARRIOS": "Villa Mayor", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3051-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Fontibon, Puente Aranda, Martires", "BARRIOS": "Puente Grande, El vergel, Casandra, Primavera, Zona Industrial, Santa Isabel", "DIAS": "MARTES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3009-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Trinidad, Galan", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3053-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, La Francia", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "NCC600", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3056-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba", "BARRIOS": "GILMAR, SAN CIPRIANO, CANTALEJO, BRITALIA", "DIAS": "MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3057-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Galan", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3002-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Galan, Santa Isabel, Primavera", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3059-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen, Chapinero", "BARRIOS": "Cantalejo, Granada, Gilmar, Villa Del Prado, Britalia", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3122-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Chapinero", "BARRIOS": "Chico Norte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3122-2", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen, Chapinero", "BARRIOS": "Prado pinzon, Prado Veraniego, Ciudad Jardin Norte, Pontevedra, Las Flores, Morato, Santa Helena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3060-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, Perdomo", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3061-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3007-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "El Carmen", "DIAS": "LUNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3007-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Colon", "DIAS": "MARTES-MIERCOLES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3007-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "El Jazmin", "DIAS": "MARTES-MIERCOLES-JUEVES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3015-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "La Francia, Galan", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "09:00-20:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3062-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Alqueria", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3063-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Trinidad, Galan", "DIAS": "MARTES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3064-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3065-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Alqueria", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3066-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3067-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Usaquen, Chapinero", "BARRIOS": "La Carolina, Chico Norte", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3068-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita, Timiza", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3110-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Candelaria La Nueva, Sierra Morena, La Coruña, Boita", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3110-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Candelaria La Nueva, Sierra Morena, La Coruña, Boita", "DIAS": "SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3069-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Usaquen", "BARRIOS": "Toberin", "DIAS": "LUNES-MARTES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3070-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal, Rafael Uribe Uribe", "BARRIOS": "20 de Julio, San Martin de Loba, Country Sur, Quiroga, Tres Esquinas, Resurreccion", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3004-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "14:00-22:00", "VEHICULO": "Patineta", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3071-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria la Nueva, Perdomo, Sierra Morena", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3072-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Venecia, Alqueria, Carvajal, Muzu", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Bicicleta", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3073-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal", "BARRIOS": "La Castaña", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3074-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar   ", "BARRIOS": "San Francisco, Sierra Morena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3005-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "14:00-22:00", "VEHICULO": "Patineta", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3075-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, Santa Viviana", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3076-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "Rafael Uribe Uribe", "BARRIOS": "Villa Mayor", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3077-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Jerusalen Canteras, Verona, La Coruña", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3078-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Zona Industrial", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "1004-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan, Primavera, La Pradera, La Camelias", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3079-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Jerusalen Canteras, Verona, La Coruña", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3001-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Calle19 con Caracas, Alqueria, Galan, Primavera, Ciudad Montes, Centro", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3080-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3081-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, San Francisco, Arbolizadora Alta", "DIAS": "MARTES-JUEVES-VIERNES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3112-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, La Coruña, Arborizadora Baja, Perdomo, Galicia", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3082-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Lucero bajo, Vista Hermosa, La Estrella", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3117-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "Usme", "BARRIOS": "Santa Librada", "DIAS": "JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3083-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Tibana, Gorgonzola", "DIAS": "LUNES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Bicicleta", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3084-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, Carabelas, Galan, El Jazmin", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3126-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera, La Camelia, Galan, Trinidad, La Pradera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3085-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria, San Francisco, Madelena", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3006-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan, Primavera", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3010-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "San Vicente Ferrer", "DIAS": "LUNES-MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "RLQ16B", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3010-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Colon", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "RLQ16B", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3010-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES", "JORNADA": "12:00-22:00", "VEHICULO": "RLQ16B", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3087-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Arborizadora Baja", "DIAS": "LUNES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3087-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Candelaria La Nueva, La Coruña, Perdomo, Olarte, Socorro", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3088-1", "COD_ZONA": "ZONA3", "LOCALIDAD": "Bosa  ", "BARRIOS": "La Esperanza, San Jose, San Diego ", "DIAS": "LUNES-MIERCOLES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3089-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Perdomo, Arborizadora Baja, Arborizadora Alta", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3090-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Zona Industrial", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3128-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Galan, Primavera, Veraguas, El Jazmin", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3127-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Galan, Primavera, Veraguas, El Jazmin", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3091-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda, Martires", "BARRIOS": "Galan, Primavera, Veraguas, El Jazmin", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3092-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Teusaquillo, Chapinero", "BARRIOS": "Chapinero, Galerias", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3011-1", "COD_ZONA": "ZONA5", "LOCALIDAD": "Santa Fe", "BARRIOS": "Centro", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "WDM400", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3011-2", "COD_ZONA": "ZONA5", "LOCALIDAD": "Santa Fe", "BARRIOS": "Centro", "DIAS": "MARTES-JUEVES", "JORNADA": "6:00-12:00", "VEHICULO": "WDM400", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3011-3", "COD_ZONA": "ZONA5", "LOCALIDAD": "Santa Fe", "BARRIOS": "Centro", "DIAS": "SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "WDM400", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3093-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Patio Bonito", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3094-1", "COD_ZONA": "ZONA3", "LOCALIDAD": "Bosa", "BARRIOS": "La Esperanza, San Jose, San Diego ", "DIAS": "LUNES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3096-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Nueva Argentina", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3097-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar ", "BARRIOS": "La Isla, Caracoli, Tres esquinas", "DIAS": "LUNES-MARTES-MIERCOLES-JUEVES-VIERNES-SABADO", "JORNADA": "6:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3098-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Santa Catalina", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3099-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Kennedy", "BARRIOS": "Boita", "DIAS": "LUNES-MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3100-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Madelena", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "14:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3101-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Casa Grande", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "14:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3102-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Alqueria", "DIAS": "VIERNES", "JORNADA": "12:00-22:00", "VEHICULO": "SKY494", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3129-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Venecia", "DIAS": "LUNES", "JORNADA": "09:00-18:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3129-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan, Primavera, San Rafael", "DIAS": "MARTES", "JORNADA": "08:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3129-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "El Jazmin", "DIAS": "MIERCOLES-SABADO", "JORNADA": "18:00-21:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3129-4", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Primavera", "DIAS": "JUEVES", "JORNADA": "09:00-17:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3104-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva, Corruña, Arborizadora Baja, Jerusalen Canteras", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3105-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Jerusalen Canteras, Verona, Candelaria", "DIAS": "MARTES-JUEVES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3106-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Santa Catalina", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3107-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "La Coruña, Casa Linda, Candelaria La Nueva, Arbolizadora Baja", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA ASOREVID 2 (2173511001)"},
+    {"COD_RUTA": "3012-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "San Vicente Ferrer", "DIAS": "LUNES-MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3012-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Colon", "DIAS": "MARTES-JUEVES", "JORNADA": "06:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3012-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3013-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "San Vicente Ferrer", "DIAS": "LUNES-MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3013-2", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Colon", "DIAS": "MARTES-JUEVES", "JORNADA": "06:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3013-3", "COD_ZONA": "ZONA1", "LOCALIDAD": "Tunjuelito, Puente Aranda", "BARRIOS": "Galan", "DIAS": "MARTES-JUEVES", "JORNADA": "12:00-22:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3111-1", "COD_ZONA": "ZONA1", "LOCALIDAD": "Puente Aranda", "BARRIOS": "Galan, La Camelia, Tejar, San Rafael, El Jazmin", "DIAS": "SABADO", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3113-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal", "BARRIOS": "Villa Javier", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3114-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Perdomo, Candelaria La Nueva, La Coruña, Arborizadora Baja", "DIAS": "LUNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3114-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Boita, Villa del Rio", "DIAS": "MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3114-3", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Candelaria La Nueva, San Francisco", "DIAS": "VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3115-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Perdomo, Candelaria La Nueva, La Coruña, Arborizadora Baja", "DIAS": "LUNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3115-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Boita, Villa del Rio", "DIAS": "MIERCOLES", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3115-3", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy, Bosa", "BARRIOS": "Candelaria La Nueva, San Francisco", "DIAS": "VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3116-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Perdomo, La Coruña", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3116-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "San Francisco", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3118-1", "COD_ZONA": "ZONA5", "LOCALIDAD": "La Candelaria", "BARRIOS": "Belen", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3123-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Chapinero", "BARRIOS": "Chico Norte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3123-2", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen", "BARRIOS": "Prado Pinzon, Prado Veraniego, Ciudad Jardin Norte, Pontevedra, Las Flores, Morato, Santa Helena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3124-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Chapinero", "BARRIOS": "Chico Norte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3124-2", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen", "BARRIOS": "Prado Pinzon, Prado Veraniego, Ciudad Jardin Norte, Pontevedra, Las Flores, Morato, Santa Helena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3125-1", "COD_ZONA": "ZONA7", "LOCALIDAD": "Chapinero", "BARRIOS": "Chico Norte", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3125-2", "COD_ZONA": "ZONA7", "LOCALIDAD": "Suba, Usaquen", "BARRIOS": "Prado Pinzon, Prado Veraniego, Ciudad Jardin Norte, Pontevedra, Las Flores, Morato, Santa Helena", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "WEV137", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3131-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "San Cristobal", "BARRIOS": "La Maria, Santana", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "VTH", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3132-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Boita", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "12:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3132-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Madelena", "DIAS": "LUNES", "JORNADA": "6:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3133-1", "COD_ZONA": "ZONA4", "LOCALIDAD": "Kennedy", "BARRIOS": "Senderos de Castilla", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3134-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "San Francisco", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "6:00-12:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3135-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Villa del Rio", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "18:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3135-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Boita", "DIAS": "MARTES-JUEVES", "JORNADA": "18:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3135-3", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Perdomo", "DIAS": "DOMINGO", "JORNADA": "18:00 - 22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3136-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Villa del Rio", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "18:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3136-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Boita", "DIAS": "MARTES-JUEVES", "JORNADA": "18:00-22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3136-3", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar, Kennedy", "BARRIOS": "Perdomo", "DIAS": "DOMINGO", "JORNADA": "18:00 - 22:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3137-1", "COD_ZONA": "ZONA6", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria La Nueva", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "4:00-9:00", "VEHICULO": "Triciclo", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3138-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Bosa, Kennedy", "BARRIOS": "Viila del Rio", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "09:00-21:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3138-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Bosa, Kennedy", "BARRIOS": "Boita", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "09:00-21:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3139-1", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Perdomo", "DIAS": "LUNES-MIERCOLES-VIERNES", "JORNADA": "04:00-11:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"},
+    {"COD_RUTA": "3139-2", "COD_ZONA": "ZONA2", "LOCALIDAD": "Ciudad Bolivar", "BARRIOS": "Candelaria la Nueva", "DIAS": "MARTES-JUEVES-SABADO", "JORNADA": "04:00-11:00", "VEHICULO": "Zorro", "COD_ECA": "ECA PRINCIPAL ASOREVID (4673311001)"}
+];
 
 function renderRoutesTable(filteredRoutes = routesData) {
     const tbody = document.getElementById('routesTableBody');
     if (!tbody) return;
 
+    if (!filteredRoutes.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty-routes">No se encontraron rutas que coincidan con la búsqueda.</td>
+            </tr>
+        `;
+        return;
+    }
+
     tbody.innerHTML = filteredRoutes.map(r => `
         <tr>
-            <td><strong>${escapeHTML(r.id)}</strong></td>
-            <td>${escapeHTML(r.localidad)}</td>
-            <td>${escapeHTML(r.barrio)}</td>
-            <td>${escapeHTML(r.dias)}</td>
-            <td>${escapeHTML(r.horario)}</td>
+            <td><strong>${escapeHTML(r.COD_RUTA)}</strong></td>
+            <td>${escapeHTML(r.COD_ZONA)}</td>
+            <td>${escapeHTML(r.LOCALIDAD)}</td>
+            <td>${escapeHTML(r.BARRIOS)}</td>
+            <td>${escapeHTML(r.DIAS)}</td>
+            <td>${escapeHTML(r.JORNADA)}</td>
+            <td>${escapeHTML(r.VEHICULO)}</td>
+            <td>${escapeHTML(r.COD_ECA)}</td>
         </tr>
     `).join('');
 }
@@ -326,10 +445,15 @@ function initSearchFilter() {
 
     const handleSearch = debounce((e) => {
         const query = e.target.value.toLowerCase().trim();
-        const filtered = routesData.filter(r => 
-            r.localidad.toLowerCase().includes(query) || 
-            r.barrio.toLowerCase().includes(query) ||
-            r.id.toLowerCase().includes(query)
+        const filtered = routesData.filter(r =>
+            r.COD_RUTA.toLowerCase().includes(query) ||
+            r.COD_ZONA.toLowerCase().includes(query) ||
+            r.LOCALIDAD.toLowerCase().includes(query) ||
+            r.BARRIOS.toLowerCase().includes(query) ||
+            r.DIAS.toLowerCase().includes(query) ||
+            r.JORNADA.toLowerCase().includes(query) ||
+            r.VEHICULO.toLowerCase().includes(query) ||
+            r.COD_ECA.toLowerCase().includes(query)
         );
         renderRoutesTable(filtered);
     }, 250);
